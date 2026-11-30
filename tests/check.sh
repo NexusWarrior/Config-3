@@ -51,4 +51,8 @@ if "$uvm" run "$tmp/truncated.bin" "$tmp/truncated.xml" 0 0 > "$tmp/truncated.lo
 fi
 grep -q 'Неполная команда CONST' "$tmp/truncated.log"
 
+"$uvm" assemble examples/xor.json "$tmp/xor.bin"
+"$uvm" run "$tmp/xor.bin" "$tmp/xor.xml" 352 355
+grep -Fq '  <cell address="355">102</cell>' "$tmp/xor.xml"
+
 echo "Проверки пройдены"

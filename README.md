@@ -49,4 +49,14 @@ gradle installDist
 cat /tmp/copy.xml
 ```
 
-На этом этапе интерпретатор выполняет `CONST`, `READ` и `WRITE`.
+## Побитовое исключающее «или»
+
+В примере `examples/xor.json` по адресу 352 лежит 85, по адресу 353 лежит
+указатель на 352, а по адресу 354 — второй операнд 51. Результат 102 записывается
+по адресу 355.
+
+```sh
+./run.sh assemble examples/xor.json /tmp/xor.bin
+./run.sh run /tmp/xor.bin /tmp/xor.xml 352 355
+cat /tmp/xor.xml
+```

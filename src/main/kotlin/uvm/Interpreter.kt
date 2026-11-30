@@ -25,7 +25,7 @@ object Interpreter {
             Opcode.CONST -> memory[c] = b
             Opcode.READ -> memory[b] = memory[memory[c]]
             Opcode.WRITE -> memory[memory[c] + b] = memory[instruction.values[2]]
-            Opcode.XOR -> error("Выполнение XOR появится на этапе 4")
+            Opcode.XOR -> memory[instruction.values[2]] = memory[memory[c]] xor memory[b]
         }
     }
 }
