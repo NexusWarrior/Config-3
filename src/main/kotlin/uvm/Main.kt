@@ -10,6 +10,9 @@ import kotlin.system.exitProcess
 private const val ASSEMBLE = "assemble <исходник.json> <программа.bin> [--test]"
 
 private const val EXECUTE = "run <программа.bin> <дамп.xml> <начало> <конец>"
+private const val ASSEMBLE_ARGUMENT_COUNT = 2
+private const val ASSEMBLE_TEST_ARGUMENT_COUNT = ASSEMBLE_ARGUMENT_COUNT + 1
+private const val RUN_ARGUMENT_COUNT = 4
 
 fun main(args: Array<String>) {
     try {
@@ -29,7 +32,8 @@ fun main(args: Array<String>) {
 }
 
 private fun assemble(args: List<String>) {
-    require(args.size == 2 || (args.size == 3 && args.last() == "--test")) { ASSEMBLE }
+    val testMode = args.size == ASSEMBLE_TEST_ARGUMENT_COUNT && args.last() == "--test"
+    require(args.size == ASSEMBLE_ARGUMENT_COUNT || testMode) { ASSEMBLE }
     val program = Assembler.parse(Path.of(args[0]).readText())
     val instructions = program.map(MachineCode::encode)
     val binary = instructions.fold(java.io.ByteArrayOutputStream()) { output, bytes ->
@@ -37,13 +41,13 @@ private fun assemble(args: List<String>) {
     }.toByteArray()
     Path.of(args[1]).writeBytes(binary)
     println("Размер двоичного файла: ${binary.size} байт")
-    if (args.size == 3) {
+    if (testMode) {
         instructions.forEach { println(MachineCode.hex(it)) }
     }
 }
 
 private fun execute(args: List<String>) {
-    require(args.size == 4) { EXECUTE }
+    require(args.size == RUN_ARGUMENT_COUNT) { EXECUTE }
     val start = args[2].toIntOrNull()
     val end = args[3].toIntOrNull()
     require(start != null && end != null && start in 0..MAX_ADDRESS && end in start..MAX_ADDRESS) {
