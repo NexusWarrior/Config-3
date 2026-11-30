@@ -55,4 +55,34 @@ grep -q 'Неполная команда CONST' "$tmp/truncated.log"
 "$uvm" run "$tmp/xor.bin" "$tmp/xor.xml" 352 355
 grep -Fq '  <cell address="355">102</cell>' "$tmp/xor.xml"
 
+check_vector() {
+    number=$1
+    original=$2
+    result=$3
+    "$uvm" assemble "examples/vector-$number.json" "$tmp/vector.bin"
+    "$uvm" run "$tmp/vector.bin" "$tmp/input.xml" 512 519
+    "$uvm" run "$tmp/vector.bin" "$tmp/output.xml" 544 551
+    compare_vector "$tmp/input.xml" 512 "$original"
+    compare_vector "$tmp/output.xml" 544 "$result"
+}
+
+compare_vector() {
+    dump=$1
+    address=$2
+    values=$3
+    {
+        printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<memory>'
+        for value in $values; do
+            printf '  <cell address="%s">%s</cell>\n' "$address" "$value"
+            address=$((address + 1))
+        done
+        printf '%s\n' '</memory>'
+    } > "$tmp/expected-vector.xml"
+    diff -u "$tmp/expected-vector.xml" "$dump"
+}
+
+check_vector 1 '0 1 2 3 4 5 6 7' '190 191 188 189 186 187 184 185'
+check_vector 2 '190 255 128 64 32 16 8 4' '0 65 62 254 158 174 182 186'
+check_vector 3 '2047 1024 511 256 191 189 63 85' '1857 1214 321 446 1 3 129 235'
+
 echo "Проверки пройдены"
