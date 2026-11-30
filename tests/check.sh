@@ -28,4 +28,27 @@ if "$uvm" assemble "$tmp/invalid.json" "$tmp/invalid.bin" > "$tmp/invalid.log" 2
     exit 1
 fi
 
+"$uvm" assemble examples/copy.json "$tmp/copy.bin"
+"$uvm" run "$tmp/copy.bin" "$tmp/copy.xml" 288 290
+cat > "$tmp/expected.xml" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<memory>
+  <cell address="288">37</cell>
+  <cell address="289">0</cell>
+  <cell address="290">1025</cell>
+</memory>
+XML
+diff -u "$tmp/expected.xml" "$tmp/copy.xml"
+
+"$uvm" run "$tmp/copy.bin" "$tmp/code.xml" 0 1
+grep -F '  <cell address="0">181</cell>' "$tmp/code.xml"
+grep -F '  <cell address="1">4</cell>' "$tmp/code.xml"
+
+printf '\025' > "$tmp/truncated.bin"
+if "$uvm" run "$tmp/truncated.bin" "$tmp/truncated.xml" 0 0 > "$tmp/truncated.log" 2>&1; then
+    echo "УВМ приняла неполную команду" >&2
+    exit 1
+fi
+grep -q 'Неполная команда CONST' "$tmp/truncated.log"
+
 echo "Проверки пройдены"
