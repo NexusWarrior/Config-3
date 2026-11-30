@@ -3,6 +3,7 @@ package uvm
 import java.io.IOException
 import java.nio.file.Path
 import kotlin.io.path.readText
+import kotlin.io.path.writeBytes
 import kotlin.system.exitProcess
 
 private const val ASSEMBLE = "assemble <исходник.json> <программа.bin> [--test]"
@@ -26,8 +27,14 @@ fun main(args: Array<String>) {
 private fun assemble(args: List<String>) {
     require(args.size == 2 || (args.size == 3 && args.last() == "--test")) { ASSEMBLE }
     val program = Assembler.parse(Path.of(args[0]).readText())
-    if (args.last() == "--test") {
-        program.forEach { println(it.describe()) }
+    val instructions = program.map(MachineCode::encode)
+    val binary = instructions.fold(java.io.ByteArrayOutputStream()) { output, bytes ->
+        output.apply { writeBytes(bytes) }
+    }.toByteArray()
+    Path.of(args[1]).writeBytes(binary)
+    println("Размер двоичного файла: ${binary.size} байт")
+    if (args.size == 3) {
+        instructions.forEach { println(MachineCode.hex(it)) }
     }
 }
 
